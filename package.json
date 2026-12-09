@@ -1,0 +1,13 @@
+﻿{
+  "name": "molla-derbew-portfolio",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": [
+    "frontend"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace frontend",
+    "dev": "npm run dev --workspace frontend",
+    "preview": "npm run preview --workspace frontend"
+  }
+}
