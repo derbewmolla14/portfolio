@@ -69,6 +69,11 @@ export default function ChatAssistant() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message, history }),
       });
+      if (!response.headers.get("content-type")?.includes("application/json")) {
+        throw new Error(
+          "The portfolio assistant API isn't connected. Please try again later or email Molla at derbewmolla14@gmail.com.",
+        );
+      }
       const data = await response.json();
       if (!response.ok) {
         throw new Error(
@@ -83,10 +88,12 @@ export default function ChatAssistant() {
         { role: "assistant", content: data.reply },
       ]);
     } catch (error) {
-      const errorMessage =
-        error instanceof TypeError
+      let errorMessage = error.message;
+      if (error instanceof TypeError) {
+        errorMessage = import.meta.env.DEV
           ? "I can’t reach the portfolio assistant. Start the backend in a second terminal (`cd backend; npm run dev`), then set GEMINI_API_KEY in `backend/.env` and restart it. For help, email Molla at derbewmolla14@gmail.com."
-          : error.message;
+          : "The portfolio assistant is temporarily unavailable. Please try again later or email Molla at derbewmolla14@gmail.com.";
+      }
       setMessages((current) => [
         ...current,
         { role: "assistant", content: errorMessage, isError: true },
