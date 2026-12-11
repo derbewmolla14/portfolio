@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: molla-derbew-portfolio-api
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: FRONTEND_ORIGIN
+        value: https://portfolio-ivory-two-32.vercel.app
+      - key: GEMINI_API_KEY
+        sync: false

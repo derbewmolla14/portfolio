@@ -70,10 +70,10 @@ The API validates message size and conversation history, applies a per-IP rate l
 
 ### Backend on Render
 
-1. Create a Web Service from the repository and set its root directory to `backend`.
-2. Use `npm install` as the build command and `npm start` as the start command.
-3. Add `GEMINI_API_KEY`, `GEMINI_MODEL` (optional), and `FRONTEND_ORIGIN` in the Render environment. Set `FRONTEND_ORIGIN` to the deployed Vercel origin.
-4. Set the Vercel `VITE_API_URL` to the Render service's base URL and redeploy the frontend.
+1. In Render, create a Blueprint from this repository. The root `render.yaml` configures the API service, health check, and production environment.
+2. Enter `GEMINI_API_KEY` when Render prompts for it. Keep this key in Render only; do not add it to the frontend.
+3. After the service is live, verify its `/api/health` endpoint returns `{"status":"ok"}`.
+4. Set the Vercel `VITE_API_URL` environment variable to the Render service's base URL (without a trailing slash), then redeploy the frontend.
 
 The original portfolio images and social icons are preserved under `frontend/public/assets/`.
 
