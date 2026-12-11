@@ -16,6 +16,8 @@ const configuredApiUrl = import.meta.env.VITE_API_URL?.trim().replace(
 const chatEndpoint = configuredApiUrl
   ? `${configuredApiUrl}/api/chat`
   : "/api/chat";
+const maxMessageLength = 1000;
+const maxHistoryLength = 8;
 
 const welcomeMessage = {
   role: "assistant",
@@ -23,6 +25,33 @@ const welcomeMessage = {
     "Hi! I’m Molla’s portfolio assistant. Ask me about his background, projects, skills, or how to get in touch.",
   isWelcome: true,
 };
+
+function getConversationHistory(messages) {
+  const history = [];
+  let pendingUserMessage;
+
+  for (const item of messages) {
+    if (item.isWelcome || item.isError) continue;
+
+    if (item.role === "user") {
+      pendingUserMessage = item;
+    } else if (item.role === "assistant" && pendingUserMessage) {
+      history.push(
+        {
+          role: "user",
+          content: pendingUserMessage.content.slice(0, maxMessageLength),
+        },
+        {
+          role: "assistant",
+          content: item.content.slice(0, maxMessageLength),
+        },
+      );
+      pendingUserMessage = undefined;
+    }
+  }
+
+  return history.slice(-maxHistoryLength);
+}
 
 export default function ChatAssistant() {
   const [open, setOpen] = useState(false);
@@ -55,10 +84,7 @@ export default function ChatAssistant() {
     const message = value.trim();
     if (!message || loading) return;
 
-    const history = messages
-      .filter((item) => !item.isWelcome && !item.isError)
-      .slice(-8)
-      .map(({ role, content }) => ({ role, content }));
+    const history = getConversationHistory(messages);
     setMessages((current) => [...current, { role: "user", content: message }]);
     setDraft("");
     setLoading(true);
@@ -70,9 +96,10 @@ export default function ChatAssistant() {
         body: JSON.stringify({ message, history }),
       });
       if (!response.headers.get("content-type")?.includes("application/json")) {
-        throw new Error(
-          "The portfolio assistant API isn't connected. Please try again later or email Molla at derbewmolla14@gmail.com.",
-        );
+        const errorMessage = response.ok
+          ? "The portfolio assistant API returned an unexpected non-JSON response."
+          : `The portfolio assistant API returned HTTP ${response.status}. Check the backend logs and try again.`;
+        throw new Error(errorMessage);
       }
       const data = await response.json();
       if (!response.ok) {
@@ -88,10 +115,11 @@ export default function ChatAssistant() {
         { role: "assistant", content: data.reply },
       ]);
     } catch (error) {
+      console.error("Portfolio assistant request failed:", error);
       let errorMessage = error.message;
       if (error instanceof TypeError) {
         errorMessage = import.meta.env.DEV
-          ? "I can’t reach the portfolio assistant. Start the backend in a second terminal (`cd backend; npm run dev`), then set GEMINI_API_KEY in `backend/.env` and restart it. For help, email Molla at derbewmolla14@gmail.com."
+          ? "I can’t reach the portfolio assistant API. Confirm the backend is running at http://localhost:5000 and try again."
           : "The portfolio assistant is temporarily unavailable. Please try again later or email Molla at derbewmolla14@gmail.com.";
       }
       setMessages((current) => [

@@ -4,20 +4,39 @@ import profileContext from "../data/profileContext.js";
 const maxMessageLength = 1000;
 const maxHistoryLength = 8;
 
-function isValidHistory(history) {
-  return (
-    history === undefined ||
-    (Array.isArray(history) &&
-      history.length <= maxHistoryLength &&
-      history.every(
-        (item) =>
-          item &&
-          (item.role === "user" || item.role === "assistant") &&
-          typeof item.content === "string" &&
-          item.content.trim().length > 0 &&
-          item.content.length <= maxMessageLength,
-      ))
+function normalizeHistory(history) {
+  if (history === undefined) return [];
+  if (!Array.isArray(history)) {
+    console.warn("Ignoring malformed portfolio assistant conversation history.");
+    return [];
+  }
+
+  const validHistory = history.filter(
+    (item) =>
+      item &&
+      (item.role === "user" || item.role === "assistant") &&
+      typeof item.content === "string" &&
+      item.content.trim().length > 0,
   );
+  if (validHistory.length !== history.length) {
+    console.warn("Ignoring malformed portfolio assistant history entries.");
+  }
+
+  const recentHistory = validHistory.slice(-maxHistoryLength);
+  if (recentHistory.length !== validHistory.length) {
+    console.warn("Trimming portfolio assistant history to the most recent entries.");
+  }
+
+  return recentHistory.map(({ role, content }) => {
+    const trimmedContent = content.trim();
+    if (trimmedContent.length > maxMessageLength) {
+      console.warn("Truncating an oversized portfolio assistant history entry.");
+    }
+    return {
+      role,
+      content: trimmedContent.slice(0, maxMessageLength),
+    };
+  });
 }
 
 export async function postChat(req, res) {
@@ -26,12 +45,10 @@ export async function postChat(req, res) {
   if (
     typeof message !== "string" ||
     message.trim().length === 0 ||
-    message.length > maxMessageLength ||
-    !isValidHistory(history)
+    message.length > maxMessageLength
   ) {
     return res.status(400).json({
-      error:
-        "Send a non-empty message of up to 1000 characters and valid conversation history.",
+      error: "Send a non-empty message of up to 1000 characters.",
     });
   }
 
@@ -43,7 +60,7 @@ export async function postChat(req, res) {
     });
   }
 
-  const contents = (history || []).map(({ role, content }) => ({
+  const contents = normalizeHistory(history).map(({ role, content }) => ({
     role: role === "assistant" ? "model" : "user",
     parts: [{ text: content.trim() }],
   }));
