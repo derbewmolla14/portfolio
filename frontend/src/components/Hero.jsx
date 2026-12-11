@@ -76,15 +76,16 @@ export default function Hero() {
           <div className="absolute -right-3 top-1/3 z-10 grid size-12 place-items-center rounded-2xl bg-gold text-ink shadow-lg sm:-right-5">
             <Sparkles size={21} />
           </div>
+
           <div className="overflow-hidden rounded-[2rem] border border-white bg-white p-3 shadow-2xl shadow-ink/10 sm:rounded-[2.5rem] sm:p-4">
             <div className="relative overflow-hidden rounded-[1.5rem] bg-ink-deep">
               <img
-                className="h-[24rem] w-full object-cover object-top sm:h-[32rem]"
-                src="/assets/molla1.png"
+                className="h-[28rem] w-full object-cover object-top sm:h-[38rem] lg:h-[44rem]"
+                src="/assets/mollla.png"
                 alt="Molla Derbew, software and water engineering student"
                 fetchPriority="high"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-ink-deep/80 via-transparent to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-ink-deep/85 via-ink-deep/15 to-transparent" />
               <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between gap-3 sm:bottom-7 sm:left-7 sm:right-7">
                 <div>
                   <p className="font-display text-2xl font-bold text-white sm:text-3xl">
@@ -100,6 +101,7 @@ export default function Hero() {
               </div>
             </div>
           </div>
+
           <div className="absolute -bottom-6 -left-2 -z-10 h-28 w-28 rounded-[2rem] bg-gold sm:-left-5 sm:h-36 sm:w-36" />
         </div>
       </div>

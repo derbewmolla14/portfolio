@@ -54,7 +54,7 @@ export const projects = [
     ],
     images: [
       {
-        src: "/assets/ahadu-tech-academy.png",
+        src: "/assets/ahadu_tech_academy.png",
         alt: "Ahadu Tech Academy project",
       },
       {
